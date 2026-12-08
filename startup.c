@@ -11,7 +11,7 @@ extern uint8_t _sdata, _edata, _data_flash, _sbss,
 void default_handler(void) {
   // If you end up here, halt and check the IPSR for the exception
   // number of the interrupt that was firing. You should probably
-  // implement it.
+  // implement its ISR or turn it off.
   while (1) {
   }
 }
