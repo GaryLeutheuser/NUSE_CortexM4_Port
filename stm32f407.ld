@@ -43,4 +43,4 @@ SECTIONS
     .ARM.attributes 0 : { KEEP (*(.ARM.attributes)) }
 }
 
-ENTRY(reset_handler);
+ENTRY(Reset_Handler);
