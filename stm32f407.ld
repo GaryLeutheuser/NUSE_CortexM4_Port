@@ -1,4 +1,5 @@
-MEMORY {
+MEMORY
+{
     flash (rx) : ORIGIN = 0x08000000, LENGTH = 1024K
     ram (rwx)  : ORIGIN = 0x20000000, LENGTH = 128K
 }
@@ -7,7 +8,10 @@ SECTIONS
 {
     VECTORTABLE   : { KEEP(*(.vector_table)) } > flash
 
-    /* .glue_7t, .glue_7, .vfp11_veneer, and .v4_bx all copied from default linker script */
+    /*
+      .glue_7t, .glue_7, .vfp11_veneer, and .v4_bx would otherwise be orphaned; 
+      all copied from default linker script
+    */
     TEXT :
     {
         *(.text*) *(.rodata*) *(.glue_7t) *(.glue_7) *(.vfp11_veneer) *(.v4_bx);
@@ -21,7 +25,9 @@ SECTIONS
 
     _stack_pointer = ORIGIN(ram) + LENGTH(ram);
 
-    /* these would otherwise be orphaned; copied verbatim placements from default linker script */
+    /*
+      these would otherwise be orphaned; copied verbatim placements from default linker script
+    */
     .iplt     : { *(.iplt) }
     .rel.dyn  : { *(.rel.iplt) }
     .igot.plt : { *( .igot.plt) }
