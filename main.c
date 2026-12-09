@@ -1,21 +1,42 @@
 #include "main.h"
 #include <stdint.h>
 
-volatile uint32_t *const GPIOD_BSRR = (volatile uint32_t *)0x40020C18;
-volatile uint32_t *const RCC_AHB1ENR = (volatile uint32_t *)0x40023830;
-volatile uint32_t *const GPIOD_MODER = (volatile uint32_t *)0x40020C00;
+// These includes have to be in this order to resolve definitions correctly.
+// They are spaced out so that the formatter leaves them alone but we can still
+// organize our other includes. Fixing this would mean modifying a lot of NUSE.
+// Don't do it.
+
+// Start of order matters.
+#include "nuse_config.h"
+
+#include "nuse_codes.h"
+
+#include "nuse_types.h"
+
+#include "nuse_data.h"
+
+#include "nuse_prototypes.h"
+// End of order matters.
+
+// Idle task.
+void NUSE_Idle_Task(void) {}
+
+// SysTick timer ISR mapping.
+void SysTick_Handler(void) { NUSE_Real_Time_Clock_ISR(); }
+
+volatile uint32_t *const STK_CTRL = (volatile uint32_t *)0xE000E010;
+volatile uint32_t *const STK_LOAD = (volatile uint32_t *)0xE000E014;
+volatile uint32_t *const STK_VAL = (volatile uint32_t *)0xE000E018;
 
 int main(void) {
-  // LED Setup
-  *RCC_AHB1ENR |= (1 << 3);
-  *GPIOD_MODER |= (1 << 24);
+  NUSE_Init(); /* initialize kernel data */
 
-  while (1) {
-    *GPIOD_BSRR = (1 << 12);
-    for (volatile int i = 0; i < 800000; ++i) {
-    }
-    *GPIOD_BSRR = (1 << 28);
-    for (volatile int i = 0; i < 800000; ++i) {
-    }
-  };
+  // User Initialization
+  // SysTick configuration
+  *STK_VAL = 0;      // zero systick counter value
+  *STK_LOAD = 15999; // 15999 @ 16 MHz for a 1 ms tick
+  *STK_CTRL =
+      (1 << 2) | (1 << 1) | (1 << 0); // Set TICKINT and enable the counter
+
+  NUSE_Scheduler(); /* start tasks */
 }
