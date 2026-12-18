@@ -1,0 +1,1 @@
+The header files in this folder and sub-folders are from ST's https://github.com/STMicroelectronics/cmsis-device-f4 repository. The included Apache 2.0 license applies only to the contents of this folder and sub-folder, as copied from the aforementioned repository at commit ID 8c79dcf2f1d866d139a5d66240083ae6194b6dd1.

@@ -7,7 +7,6 @@
 // Don't do it.
 
 // Start of order matters.
-#include "nuse/nuse_types.h"
 #include "nuse_config.h"
 
 #include "nuse_codes.h"
