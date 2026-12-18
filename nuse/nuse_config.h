@@ -22,7 +22,7 @@
 
 /*** Tasks and task control ***/
 
-#define NUSE_TASK_NUMBER        1               /* Number of tasks in the system - 1-16 */
+#define NUSE_TASK_NUMBER        2               /* Number of tasks in the system - 1-16 */
 
 #define NUSE_TASK_SUSPEND       FALSE           /* Service call enabler */
 #define NUSE_TASK_RESUME        FALSE           /* Service call enabler */

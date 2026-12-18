@@ -17,11 +17,13 @@
 /* Task ROM Data */
 
 void NUSE_Idle_Task(void);      /* task function prototypes */
+void NUSE_LED_Task(void);
 
 ROM ADDR NUSE_Task_Start_Address[NUSE_TASK_NUMBER] =
 {
     /* addresses of task entry functions ------ */
-    NUSE_Idle_Task
+    NUSE_Idle_Task,
+    NUSE_LED_Task,
 };
 
 #if NUSE_SCHEDULER_TYPE != NUSE_RUN_TO_COMPLETION_SCHEDULER
