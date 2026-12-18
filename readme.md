@@ -9,7 +9,9 @@ It also seemed like a good opportunity to build from foundations to get an under
 The idea is to have a project representing what you end up with if you work from just the defining documents of an architecture and microcontroller. Liberties will be taken: I'm not going to rewrite the header files defining the memory map of an STM32F407. But there will be some moments in the commit history where I'll do that for a register or two before bringing in the rest of the file, to show how to the pattern would work if necessary.
 
 ### Status
-12/8/2026: A roughly 500 ms, busy loop LED blink program is complete. Booting into minimal C support is done, and the vector table ISR placeholder names are established.
+- 12/18/2026: Critical section port complete, with an improvement to masking to a shared OS priority interrupt level. Basic LED toggle on button press program complete under NUSE RTC scheduler.
+- 12/09/2026: Implemented SysTick to provide NUSE tick timing.
+- 12/08/2026: A roughly 700 ms, busy loop LED blink program is complete. Booting into minimal C support is done, and the vector table ISR placeholder names are established.
 
 ### Building/flashing/etc.
 
