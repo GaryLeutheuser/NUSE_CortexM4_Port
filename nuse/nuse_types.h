@@ -57,13 +57,26 @@ typedef void (*PF2)(U8, ADDR);
 
 /* Critical section delimiters */
 
-#define NUSE_CS_Enter()                 \
-    if (NUSE_Task_State == NUSE_TASK_CONTEXT)   \
-        asm(" move.w #$2700,sr");
+// save previous state of PRIMASK for restoration on Exit(),
+// then disable interrupts
+#define NUSE_CS_Enter() \
+    { \
+        U8 NUSE_saved_primask = 0; \
+        if (NUSE_Task_State == NUSE_TASK_CONTEXT) \
+            asm volatile (  "mrs %0, PRIMASK\n\t" \
+                            "cpsid i" \
+                            : "=r"(NUSE_saved_primask) \
+                            : \
+                            : "memory");
+
 
 #define NUSE_CS_Exit()                  \
-    if (NUSE_Task_State == NUSE_TASK_CONTEXT)   \
-        asm(" move.w #$2000,sr");
+    if (NUSE_Task_State == NUSE_TASK_CONTEXT) \
+            asm volatile (  "msr PRIMASK, %0" \
+                            : \
+                            : "r"(NUSE_saved_primask) \
+                            : "memory"); \
+    }
 
 #define NUSE_REGISTERS          18
 #define NUSE_STATUS_REGISTER    ((ADDR)0x40002000)

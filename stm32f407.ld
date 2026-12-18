@@ -40,6 +40,7 @@ SECTIONS
     .debug_str      0 : { *(.debug_str) }
     .debug_frame    0 : { *(.debug_frame) }
     .debug_rnglists 0 : { *(.debug_rnglists) }
+    .debug_loclists 0 : { *(.debug_loclists) }
     .ARM.attributes 0 : { KEEP (*(.ARM.attributes)) }
 }
 

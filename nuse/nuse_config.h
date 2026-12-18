@@ -98,10 +98,10 @@
 
 /*** Signals ***/
 
-#define NUSE_SIGNAL_SUPPORT     FALSE           /* Enables support for signals */
+#define NUSE_SIGNAL_SUPPORT     TRUE           /* Enables support for signals */
 
-#define NUSE_SIGNALS_SEND       FALSE           /* Service call enabler */
-#define NUSE_SIGNALS_RECEIVE    FALSE           /* Service call enabler */
+#define NUSE_SIGNALS_SEND       TRUE           /* Service call enabler */
+#define NUSE_SIGNALS_RECEIVE    TRUE           /* Service call enabler */
 
 /*** Timers ***/
 

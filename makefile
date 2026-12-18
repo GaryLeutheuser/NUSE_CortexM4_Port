@@ -3,7 +3,7 @@ MAKEFLAGS += --no-builtin-rules
 BUILD_DIR = build
 
 CC = arm-none-eabi-gcc
-CFLAGS = -Inuse -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP
+CFLAGS = -Inuse -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP -O2
 CPU_FLAGS = -mcpu=cortex-m4 -mthumb
 LINK_FLAGS = -nostdlib -T stm32f407.ld -Wl,--gc-sections,--orphan-handling=warn,-Map=$(BUILD_DIR)/out.map
 
