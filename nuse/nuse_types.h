@@ -56,26 +56,43 @@ typedef void (*PF2)(U8, ADDR);
 /*** CPU specfics ***/
 
 /* Critical section delimiters */
+#define NUSE_PRIORITY_LEVEL 5
 
-// save previous state of PRIMASK for restoration on Exit(),
-// then disable interrupts
+// note - these two asm statements must be separate asm() instances.
+// if you combine them, the output used by mrs will be written
+// before the input is read by msr, and gcc will use the same
+// register for both, clobbering the saved result we need later
+// during exit().
+//
+// to combine them, you'd need to use & on the output operand
+// to tell gcc not to clobber it, and that it will be written
+// before inputs are read.
+//
+// this is implicit to gcc's handling of asm statements:
+// it is assumed that inputs are read before outputs are written,
+// and that input registers may be reused for output.
 #define NUSE_CS_Enter() \
     { \
-        U8 NUSE_saved_primask = 0; \
-        if (NUSE_Task_State == NUSE_TASK_CONTEXT) \
-            asm volatile (  "mrs %0, PRIMASK\n\t" \
-                            "cpsid i" \
-                            : "=r"(NUSE_saved_primask) \
-                            : \
-                            : "memory");
+        U8 NUSE_saved_basepri = 0;                          \
+        const U8 NUSE_priority = (NUSE_PRIORITY_LEVEL << 4);\
+    if (NUSE_Task_State == NUSE_TASK_CONTEXT) {             \
+            asm volatile (  "mrs %0, BASEPRI"               \
+                            : "=r"(NUSE_saved_basepri)      \
+                            :                               \
+                            : "memory");                    \
+            asm volatile (  "msr BASEPRI, %0"               \
+                            :                               \
+                            : "r"(NUSE_priority)            \
+                            : "memory");                    \
+        }
 
-
-#define NUSE_CS_Exit()                  \
-    if (NUSE_Task_State == NUSE_TASK_CONTEXT) \
-            asm volatile (  "msr PRIMASK, %0" \
-                            : \
-                            : "r"(NUSE_saved_primask) \
-                            : "memory"); \
+// simply restore basepri.
+#define NUSE_CS_Exit()                                  \
+    if (NUSE_Task_State == NUSE_TASK_CONTEXT)           \
+            asm volatile (  "msr BASEPRI, %0"           \
+                            :                           \
+                            : "r"(NUSE_saved_basepri)   \
+                            : "memory");                \
     }
 
 #define NUSE_REGISTERS          18
