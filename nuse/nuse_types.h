@@ -15,6 +15,10 @@
 #ifndef _NUSE_TYPES_H_
 #define _NUSE_TYPES_H_
 
+#include "stm32f4xx.h"
+
+// Added Task_Returned_Handler prototype
+void Task_Returned_Handler(void);
 
 /* Data types used by Nucleus SE - these may need to be adjusted for different compilers/CPUs */
 
@@ -95,11 +99,11 @@ typedef void (*PF2)(U8, ADDR);
                             : "memory");                \
     }
 
-#define NUSE_REGISTERS          18
+#define NUSE_REGISTERS          1
 #define NUSE_STATUS_REGISTER    ((ADDR)0x40002000)
 
 #define NUSE_CONTEXT_SWAP() \
-    asm(" trap #0");
+    SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;
 
 /* Interrupt Service Routine Support */
 
@@ -115,49 +119,18 @@ NUSE_Task_State = NUSE_Old_Task_State;
 
 /* Managed interrupts */
 
+// In this port, native and managed ISRs are the same.
+// There is no need to accommodate context switching within
+// an ISR as all context switching is delegated to PendSV.
+// In order to allow managed ISRs with the inline context switch removed
+// to trigger PendSV, it also declares a native context.
 #define NUSE_MANAGED_ISR(isrname, isrcode) \
 void isrname () \
 { \
-asm(" XREF _NUSE_Task_Active"); \
-asm(" XREF _NUSE_Task_Next"); \
-asm(" XREF _NUSE_Task_Context"); \
-asm(" move.l d0,-(sp)"); \
-asm(" move.l a0,-(sp)"); \
-asm(" lea _NUSE_Task_Context,a0"); \
-asm(" clr d0"); \
-asm(" move.b _NUSE_Task_Active,d0"); \
-asm(" lsl #3,d0"); \
-asm(" add.l d0,a0"); \
-asm(" lsl #3,d0"); \
-asm(" add.l d0,a0"); \
-asm(" move.l (sp)+,(a0)+"); \
-asm(" move.l (sp)+,(a0)+"); \
-asm(" movem.l d1-d7/a1-a6,(a0)"); \
-asm(" lea.l 52(a0),a0"); \
-asm(" move.l (sp)+,(a0)+"); \
-asm(" move.l (sp)+,(a0)+"); \
-asm(" move.l sp,(a0)"); \
 NUSE_Task_Saved_State = NUSE_Task_State; \
-NUSE_Task_State = NUSE_MISR_CONTEXT; \
+NUSE_Task_State = NUSE_NISR_CONTEXT; \
 isrcode(); \
 NUSE_Task_State = NUSE_Task_Saved_State; \
-asm(" lea _NUSE_Task_Context,a0"); \
-asm(" clr d0"); \
-asm(" move.b _NUSE_Task_Next,d0"); \
-asm(" move.b d0,_NUSE_Task_Active"); \
-asm(" addq #1,d0"); \
-asm(" lsl #3,d0"); \
-asm(" add.l d0,a0"); \
-asm(" lsl #3,d0"); \
-asm(" add.l d0,a0"); \
-asm(" move.l -(a0),sp"); \
-asm(" move.l -(a0),-(sp)"); \
-asm(" move.l -(a0),-(sp)"); \
-asm(" lea.l -52(a0),a0"); \
-asm(" movem.l (a0),d1-d7/a1-a6"); \
-asm(" move.l -(a0),d0"); \
-asm(" move.l -(a0),a0"); \
-asm(" rte"); \
 }
 
 #endif  /* ! _NUSE_TYPES_H_ */

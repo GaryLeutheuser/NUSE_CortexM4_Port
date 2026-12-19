@@ -20,21 +20,40 @@
 // End of order matters.
 
 // Idle task.
-void NUSE_Idle_Task(void) {}
+void NUSE_Idle_Task(void) {
+  while (1) {
+    NUSE_Task_Relinquish();
+  }
+}
 
-// LED task - toggle on button press (signal received).
-void NUSE_LED_Task(void) {
-  U8 signals = NUSE_Signals_Receive();
-
-  if (signals & 0x01) {
-    U32 state = GPIOD->ODR;
-
+// Green LED task
+void NUSE_Green_LED_Task(void) {
+  while (1) {
     // LED was on, turn it off.
+    U32 state = GPIOD->ODR;
     if (state & GPIO_ODR_OD12_Msk) {
       GPIOD->BSRR = GPIO_BSRR_BR12;
     } else {
       GPIOD->BSRR = GPIO_BSRR_BS12;
     }
+
+    // Sleep.
+    NUSE_Task_Sleep(372);
+  }
+}
+
+// Red LED task
+void NUSE_Red_LED_Task(void) {
+  while (1) {
+    // LED was on, turn it off.
+    U32 state = GPIOD->ODR;
+    if (state & GPIO_ODR_OD14_Msk) {
+      GPIOD->BSRR = GPIO_BSRR_BR14;
+    } else {
+      GPIOD->BSRR = GPIO_BSRR_BS14;
+    }
+
+    NUSE_Task_Sleep(77);
   }
 }
 
@@ -42,13 +61,20 @@ void NUSE_LED_Task(void) {
 void SysTick_Handler(void) { NUSE_Real_Time_Clock_ISR(); }
 
 // Button handler. Send signal 0x1 to LED task on button press.
+volatile bool toggle = FALSE;
 void EXTI0_IRQHandler(void) {
   NUSE_NISR_Enter();
 
   // Clear interrupt.
   EXTI->PR = 1;
-  // Send signal.
-  NUSE_Signals_Send(1, 0x01);
+  // Send signal. Alternate control of green and red LEDs for initial test.
+  if (!toggle) {
+    NUSE_Signals_Send(1, 0x01);
+  } else {
+    NUSE_Signals_Send(2, 0x01);
+  }
+
+  toggle = !toggle;
 
   NUSE_NISR_Exit();
 }
@@ -66,19 +92,27 @@ int main(void) {
                   (1 << SysTick_CTRL_CLKSOURCE_Pos) |
                   (1 << SysTick_CTRL_ENABLE_Pos);
 
-  // Enable GPIOA clock
+  // Enable GPIOA clock (button, LEDs)
   RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+
+  // Button interrupt config
   // Falling edge interrupt as button pulls low
   EXTI->RTSR |= EXTI_RTSR_TR0;
   // Unmask.
   EXTI->IMR |= EXTI_IMR_MR0;
   // Set priority.
   NVIC_SetPriority(EXTI0_IRQn, NUSE_PRIORITY_LEVEL);
-  __NVIC_EnableIRQ(EXTI0_IRQn);
+  NVIC_EnableIRQ(EXTI0_IRQn);
 
-  // LED
+  // LEDs
   RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
-  MODIFY_REG(GPIOD->MODER, GPIO_MODER_MODER12_Msk, GPIO_MODER_MODER12_0);
+  MODIFY_REG(GPIOD->MODER, GPIO_MODER_MODER12_Msk,
+             GPIO_MODER_MODER12_0); // Green
+  MODIFY_REG(GPIOD->MODER, GPIO_MODER_MODER14_Msk, GPIO_MODER_MODER14_0); // Red
+
+  // Set PendSV to lowest priority (15) for context switching
+  // without interrupting other execution.
+  NVIC_SetPriority(PendSV_IRQn, 15);
 
   NUSE_Scheduler(); /* start tasks */
 }

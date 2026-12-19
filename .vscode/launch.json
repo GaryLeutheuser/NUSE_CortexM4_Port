@@ -1,0 +1,32 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug (pyOCD, build + flash)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "pyocd",
+            "overrideGDBServerStartedRegex": "GDB server (listening|started) (at|on) port",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/startup.elf",
+            "targetId": "stm32f407vg",
+            "gdbPath": "arm-none-eabi-gdb",
+            "svdFile": "${workspaceFolder}/.vscode/STM32F407_SCB.svd",
+            "preLaunchTask": "make",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none"
+        },
+        {
+            "name": "Attach (pyOCD, no flash)",
+            "type": "cortex-debug",
+            "request": "attach",
+            "servertype": "pyocd",
+            "overrideGDBServerStartedRegex": "GDB server (listening|started) (at|on) port",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/startup.elf",
+            "targetId": "stm32f407vg",
+            "gdbPath": "arm-none-eabi-gdb",
+            "svdFile": "${workspaceFolder}/.vscode/STM32F407_SCB.svd"
+        }
+    ]
+}

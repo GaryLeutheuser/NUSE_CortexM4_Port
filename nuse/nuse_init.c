@@ -81,12 +81,39 @@
 void NUSE_Init_Task(NUSE_TASK task)
 {
     #if NUSE_SCHEDULER_TYPE != NUSE_RUN_TO_COMPLETION_SCHEDULER
-        NUSE_Task_Context[task][15] =                                   /* SR */
-            NUSE_STATUS_REGISTER;
-        NUSE_Task_Context[task][16] =                                   /* PC */
-            NUSE_Task_Start_Address[task];
-        NUSE_Task_Context[task][17] =                                   /* SP */
-            (U32 *)NUSE_Task_Stack_Base[task] + NUSE_Task_Stack_Size[task];
+
+        // The rest of the fake initial frames go in each tasks' stack.
+        // It consists of the following order from higher address to lower:
+        //   - APSR, PC, LR, R12, R3, R2, R1, R0, R11-R4
+        // PC must be the task functions' address, LR must be 0xFFFFFFFD.
+        // xPSR will be an APSR, and can just be zeroed to start.
+        //
+        // So now we emplace those values and update the SP.
+        
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 1] = 0x01000000; // APSR
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 2] = (U32)NUSE_Task_Start_Address[task]; // PC
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 3] = (U32)Task_Returned_Handler; // LR - task returned handler
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 4] = 0x00000000; // R12
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 5] = 0x00000000; // R3
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 6] = 0x00000000; // R2
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 7] = 0x00000000; // R1
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 8] = 0x00000000; // R0
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 9] = 0x00000000; // R11
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 10] = 0x00000000; // R10
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 11] = 0x00000000; // R9
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 12] = 0x00000000; // R8
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 13] = 0x00000000; // R7
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 14] = 0x00000000; // R6
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 15] = 0x00000000; // R5
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 16] = 0x00000000; // R4
+                                                        
+
+        // In this port, only the SP itself gets saved outside the stack.
+        // Later, we'll save LR too to determine if FPU+additional context was
+        // in use by a task.
+        NUSE_Task_Context[task][0] =
+            (U32 *)NUSE_Task_Stack_Base[task] + NUSE_Task_Stack_Size[task] - 16; // TODO: is 16 correct? alignment?
+
     #endif
 
     #if NUSE_SIGNAL_SUPPORT || NUSE_INCLUDE_EVERYTHING

@@ -17,27 +17,40 @@
 /* Task ROM Data */
 
 void NUSE_Idle_Task(void);      /* task function prototypes */
-void NUSE_LED_Task(void);
+void NUSE_Green_LED_Task(void);
+void NUSE_Red_LED_Task(void);
 
 ROM ADDR NUSE_Task_Start_Address[NUSE_TASK_NUMBER] =
 {
     /* addresses of task entry functions ------ */
     NUSE_Idle_Task,
-    NUSE_LED_Task,
+    NUSE_Green_LED_Task,
+    NUSE_Red_LED_Task
 };
 
 #if NUSE_SCHEDULER_TYPE != NUSE_RUN_TO_COMPLETION_SCHEDULER
 
     /* define stack storage - arrays of type ADDR - here */
+    // Start of stacks must be 8-byte aligned. Keep sizes even
+    // to ensure the end is too.
+    static ADDR NUSE_Idle_Task_Stack[100] __attribute__((aligned(8)));
+    static ADDR NUSE_Green_LED_Task_Stack[1024] __attribute__((aligned(8)));
+    static ADDR NUSE_Red_LED_Task_Stack[1024] __attribute__((aligned(8)));
 
     ROM ADDR NUSE_Task_Stack_Base[NUSE_TASK_NUMBER] =
     {
         /* addresses of task stacks ------ */
+        NUSE_Idle_Task_Stack,
+        NUSE_Green_LED_Task_Stack,
+        NUSE_Red_LED_Task_Stack
     };
 
     ROM U16 NUSE_Task_Stack_Size[NUSE_TASK_NUMBER] =
     {
         /* stack sizes ------ */
+        sizeof(NUSE_Idle_Task_Stack) / sizeof(NUSE_Idle_Task_Stack[0]),
+        sizeof(NUSE_Green_LED_Task_Stack) / sizeof(NUSE_Green_LED_Task_Stack[0]),
+        sizeof(NUSE_Red_LED_Task_Stack) / sizeof(NUSE_Red_LED_Task_Stack[0])
     };
 
 
