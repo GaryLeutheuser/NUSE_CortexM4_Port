@@ -1,4 +1,5 @@
 #include "main.h"
+#include "priority.h"
 #include "stm32f4xx.h"
 #include <stdint.h>
 

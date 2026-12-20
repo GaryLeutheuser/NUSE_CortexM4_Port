@@ -16,6 +16,7 @@
 #define _NUSE_TYPES_H_
 
 #include "stm32f4xx.h"
+#include "priority.h"
 
 // Added Task_Returned_Handler prototype
 void Task_Returned_Handler(void);
@@ -60,7 +61,6 @@ typedef void (*PF2)(U8, ADDR);
 /*** CPU specfics ***/
 
 /* Critical section delimiters */
-#define NUSE_PRIORITY_LEVEL 5
 
 // note - these two asm statements must be separate asm() instances.
 // if you combine them, the output used by mrs will be written

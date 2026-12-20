@@ -4,6 +4,8 @@
 .global PendSV_Handler
 .type PendSV_Handler, %function
 
+#include "priority.h"
+
 .align 2
 PendSV_Handler:
 // Only use R0-3 and R12 until R4-11 are saved.
@@ -23,9 +25,15 @@ STR R2, [R1, R0, LSL #2]    // Write updated SP into task slot table
 Load:
 // Begin Load
 LDR R0, =NUSE_Task_Active
+// Begin critical - if interrupted, task next could be modified after we read it
+MOV R3, #(NUSE_PRIORITY_LEVEL << 4)
+MSR BASEPRI, R3
 LDR R1, =NUSE_Task_Next
 LDRB R1, [R1]
 STRB R1, [R0]               // Update active task: NUSE_Task_Active = NUSE_Task_Next
+MOV R3, #0x00
+MSR BASEPRI, R3
+// End critical
 LDR R1, =NUSE_Task_Context  // First, get the base address of NUSE_Task_Context[]
 LDRB R0, [R0]               // Then grab the value of active task
 LDR R1, [R1, R0, LSL #2]    // Then, use both to get the SP for the active task
