@@ -6,9 +6,10 @@ After reading and working through "Embedded RTOS Design: Insights and Implementa
 
 It also seemed like a good opportunity to build from foundations to get an understanding of the entire stack, all the way up through the RTOS itself. As a result, this project seeks to contain the minimal necessary logic and configuration to work with the given hardware, in order to both show what a minimum configuration can look like for an STM32F407, as well as serve as an educational opportunity for myself to work through every part of the process.
 
-The idea is to have a project representing what you end up with if you work from just the defining documents of an architecture and microcontroller. Liberties will be taken: I'm not going to rewrite the header files defining the memory map of an STM32F407. But there will be some moments in the commit history where I'll do that for a register or two before bringing in the rest of the file, to show how to the pattern would work if necessary.
+The idea is to have a project representing what you end up with if you work from just the defining documents of an architecture and microcontroller. Liberties will be taken: I'm not going to rewrite the header files defining the memory map of an STM32F407. But there will be some moments in the commit history where I'll do that for a register or two before bringing in the rest of the file, to show how the pattern would work if necessary.
 
 ### Status
+- 12/19/2026: Context swap implementation complete (via PendSV). Managed ISRs made to match native since ISRs don't perform switches in this port. Round robin application with two tasks blinking LEDs at different rates using `NUSE_Task_Sleep()`.
 - 12/18/2026: Critical section port complete, with an improvement to masking to a shared OS priority interrupt level. Basic LED toggle on button press program complete under NUSE RTC scheduler.
 - 12/09/2026: Implemented SysTick to provide NUSE tick timing.
 - 12/08/2026: A roughly 700 ms, busy loop LED blink program is complete. Booting into minimal C support is done, and the vector table ISR placeholder names are established.
