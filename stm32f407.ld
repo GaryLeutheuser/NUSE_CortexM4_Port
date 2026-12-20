@@ -41,6 +41,7 @@ SECTIONS
     .debug_frame    0 : { *(.debug_frame) }
     .debug_rnglists 0 : { *(.debug_rnglists) }
     .debug_loclists 0 : { *(.debug_loclists) }
+    .debug_line_str 0 : { *(.debug_line_str) }
     .ARM.attributes 0 : { KEEP (*(.ARM.attributes)) }
 }
 
