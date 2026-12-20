@@ -60,25 +60,6 @@ void NUSE_Red_LED_Task(void) {
 // SysTick timer ISR mapping.
 void SysTick_Handler(void) { NUSE_Real_Time_Clock_ISR(); }
 
-// Button handler. Send signal 0x1 to LED task on button press.
-volatile bool toggle = FALSE;
-void EXTI0_IRQHandler(void) {
-  NUSE_NISR_Enter();
-
-  // Clear interrupt.
-  EXTI->PR = 1;
-  // Send signal. Alternate control of green and red LEDs for initial test.
-  if (!toggle) {
-    NUSE_Signals_Send(1, 0x01);
-  } else {
-    NUSE_Signals_Send(2, 0x01);
-  }
-
-  toggle = !toggle;
-
-  NUSE_NISR_Exit();
-}
-
 int main(void) {
   NUSE_Init(); /* initialize kernel data */
 
@@ -91,18 +72,6 @@ int main(void) {
   SysTick->CTRL = (1 << SysTick_CTRL_TICKINT_Pos) |
                   (1 << SysTick_CTRL_CLKSOURCE_Pos) |
                   (1 << SysTick_CTRL_ENABLE_Pos);
-
-  // Enable GPIOA clock (button, LEDs)
-  RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
-
-  // Button interrupt config
-  // Falling edge interrupt as button pulls low
-  EXTI->RTSR |= EXTI_RTSR_TR0;
-  // Unmask.
-  EXTI->IMR |= EXTI_IMR_MR0;
-  // Set priority.
-  NVIC_SetPriority(EXTI0_IRQn, NUSE_PRIORITY_LEVEL);
-  NVIC_EnableIRQ(EXTI0_IRQn);
 
   // LEDs
   RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
