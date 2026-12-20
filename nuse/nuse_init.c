@@ -84,13 +84,15 @@ void NUSE_Init_Task(NUSE_TASK task)
 
         // The rest of the fake initial frames go in each tasks' stack.
         // It consists of the following order from higher address to lower:
-        //   - APSR, PC, LR, R12, R3, R2, R1, R0, R11-R4
-        // PC must be the task functions' address, LR must be 0xFFFFFFFD.
-        // xPSR will be an APSR, and can just be zeroed to start.
+        //   - xPSR, PC, LR, R12, R3, R2, R1, R0, R11-R4
+        // PC must be the task functions' address, LR must be where a task should return if it does.
+        // We select a Task_Returned_Handler function so we can debug which task returned
+        // by reading NUSE_Task_Active.
+        // xPSR must have bit 24, the T bit, set.
         //
         // So now we emplace those values and update the SP.
         
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 1] = 0x01000000; // APSR
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 1] = 0x01000000; // xPSR
         ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 2] = (U32)NUSE_Task_Start_Address[task]; // PC
         ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 3] = (U32)Task_Returned_Handler; // LR - task returned handler
         ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 4] = 0x00000000; // R12
@@ -112,7 +114,7 @@ void NUSE_Init_Task(NUSE_TASK task)
         // Later, we'll save LR too to determine if FPU+additional context was
         // in use by a task.
         NUSE_Task_Context[task][0] =
-            (U32 *)NUSE_Task_Stack_Base[task] + NUSE_Task_Stack_Size[task] - 16; // TODO: is 16 correct? alignment?
+            (U32 *)NUSE_Task_Stack_Base[task] + NUSE_Task_Stack_Size[task] - 16;
 
     #endif
 
