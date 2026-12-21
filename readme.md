@@ -9,6 +9,7 @@ It also seemed like a good opportunity to build from foundations to get an under
 The idea is to have a project representing what you end up with if you work from just the defining documents of an architecture and microcontroller. Liberties will be taken: I'm not going to rewrite the header files defining the memory map of an STM32F407. But there will be some moments in the commit history where I'll do that for a register or two before bringing in the rest of the file, to show how the pattern would work if necessary.
 
 ### Status
+- 12/20/2026: Non-FPU port complete. Verified on the board with a semaphore demo under all four schedulers: run to completion, round robin, time slice and priority.
 - 12/19/2026: Context swap implementation complete (via PendSV). Managed ISRs made to match native since ISRs don't perform switches in this port. Round robin application with two tasks blinking LEDs at different rates using `NUSE_Task_Sleep()`.
 - 12/18/2026: Critical section port complete, with an improvement to masking to a shared OS priority interrupt level. Basic LED toggle on button press program complete under NUSE RTC scheduler.
 - 12/09/2026: Implemented SysTick to provide NUSE tick timing.
