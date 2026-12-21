@@ -8,7 +8,7 @@
             "servertype": "pyocd",
             "overrideGDBServerStartedRegex": "GDB server (listening|started) (at|on) port",
             "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/build/startup.elf",
+            "executable": "${workspaceFolder}/build/debug/startup.elf",
             "targetId": "stm32f407vg",
             "gdbPath": "arm-none-eabi-gdb",
             "svdFile": "${workspaceFolder}/.vscode/STM32F407_SCB.svd",
@@ -23,7 +23,7 @@
             "servertype": "pyocd",
             "overrideGDBServerStartedRegex": "GDB server (listening|started) (at|on) port",
             "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/build/startup.elf",
+            "executable": "${workspaceFolder}/build/debug/startup.elf",
             "targetId": "stm32f407vg",
             "gdbPath": "arm-none-eabi-gdb",
             "svdFile": "${workspaceFolder}/.vscode/STM32F407_SCB.svd"

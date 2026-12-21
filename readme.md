@@ -9,6 +9,7 @@ It also seemed like a good opportunity to build from foundations to get an under
 The idea is to have a project representing what you end up with if you work from just the defining documents of an architecture and microcontroller. Liberties will be taken: I'm not going to rewrite the header files defining the memory map of an STM32F407. But there will be some moments in the commit history where I'll do that for a register or two before bringing in the rest of the file, to show how the pattern would work if necessary.
 
 ### Status
+- 12/21/2026: Split out debug and prod builds. Added instrumentation to debug build. via ENABLE_PENDSV_TRACE. Completed writeup at https://personal-site-4y3.pages.dev/projects/porting-nucleus-se/.
 - 12/20/2026: Non-FPU port complete. Verified on the board with a semaphore demo under all four schedulers: run to completion, round robin, time slice and priority.
 - 12/19/2026: Context swap implementation complete (via PendSV). Managed ISRs made to match native since ISRs don't perform switches in this port. Round robin application with two tasks blinking LEDs at different rates using `NUSE_Task_Sleep()`.
 - 12/18/2026: Critical section port complete, with an improvement to masking to a shared OS priority interrupt level. Basic LED toggle on button press program complete under NUSE RTC scheduler.
@@ -17,11 +18,15 @@ The idea is to have a project representing what you end up with if you work from
 
 ### Building/flashing/etc.
 
-To build:
-`make`
+To build debug (includes tracing output on pins E4-7 and no optimization):
+- `make`
+
+To build prod (no tracing output, `O2` optimization):
+- `make BUILD=prod`
 
 To flash (plug the board in via its USB port, this relies on `pyocd`):
-`make flash`
+- `make flash`
+- `make BUILD=prod flash`
 
 To clean:
-`make clean`
+- `make clean`

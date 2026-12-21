@@ -29,7 +29,6 @@ static void toggle_green_led(void) {
   }
 }
 
-// Idle task.
 void NUSE_Idle_Task(void) {
   while (1) {
   }
@@ -55,7 +54,15 @@ void NUSE_Lower_Priority_Task(void) {
 }
 
 // SysTick timer ISR mapping.
-void SysTick_Handler(void) { NUSE_Real_Time_Clock_ISR(); }
+void SysTick_Handler(void) {
+#ifdef ENABLE_PENDSV_TRACE
+  GPIOE->BSRR = GPIO_BSRR_BS4; // PE4 High
+#endif
+  NUSE_Real_Time_Clock_ISR();
+#ifdef ENABLE_PENDSV_TRACE
+  GPIOE->BSRR = GPIO_BSRR_BR4; // PE4 Low
+#endif
+}
 
 int main(void) {
   NUSE_Init(); /* initialize kernel data */
@@ -74,6 +81,14 @@ int main(void) {
   RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
   MODIFY_REG(GPIOD->MODER, GPIO_MODER_MODER12_Msk,
              GPIO_MODER_MODER12_0); // Green
+
+  // Demo logic analyzer GPIO, PE4-7 as outputs
+  RCC->AHB1ENR |= RCC_AHB1ENR_GPIOEEN;
+  MODIFY_REG(GPIOE->MODER,
+             GPIO_MODER_MODER4_Msk | GPIO_MODER_MODER5_Msk |
+                 GPIO_MODER_MODER6_Msk | GPIO_MODER_MODER7_Msk,
+             GPIO_MODER_MODER4_0 | GPIO_MODER_MODER5_0 | GPIO_MODER_MODER6_0 |
+                 GPIO_MODER_MODER7_0);
 
   // Set PendSV to lowest priority (15) for context switching
   // without interrupting other execution.

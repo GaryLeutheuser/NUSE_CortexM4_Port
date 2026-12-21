@@ -1,9 +1,19 @@
 MAKEFLAGS += --no-builtin-rules
 
-BUILD_DIR = build
+# default build is debug
+BUILD ?= debug
+
+BUILD_DIR = build/$(BUILD)
 
 CC = arm-none-eabi-gcc
-CFLAGS = -DSTM32F407xx -Inuse -Icmsis/core -Icmsis/device -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP -O0
+CFLAGS = -DSTM32F407xx -Inuse -Icmsis/core -Icmsis/device -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP
+ifeq ($(BUILD),prod)
+  CFLAGS += -O2
+else ifeq ($(BUILD),debug)
+  CFLAGS += -O0 -DENABLE_PENDSV_TRACE
+else
+  $(error BUILD must be debug or prod)
+endif
 CPU_FLAGS = -mcpu=cortex-m4 -mthumb
 LINK_FLAGS = -nostdlib -T stm32f407.ld -Wl,--gc-sections,--orphan-handling=warn,-Map=$(BUILD_DIR)/out.map
 
@@ -31,7 +41,7 @@ $(BUILD_DIR)/%.o: %.S makefile
 
 .PHONY: clean
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf build/
 
 .PHONY: flash
 flash: $(BUILD_DIR)/startup.elf
