@@ -20,41 +20,37 @@
 #include "nuse_prototypes.h"
 // End of order matters.
 
+static void toggle_green_led(void) {
+  U32 state = GPIOD->ODR;
+  if (state & GPIO_ODR_OD12_Msk) {
+    GPIOD->BSRR = GPIO_BSRR_BR12;
+  } else {
+    GPIOD->BSRR = GPIO_BSRR_BS12;
+  }
+}
+
 // Idle task.
 void NUSE_Idle_Task(void) {
   while (1) {
-    NUSE_Task_Relinquish();
   }
 }
 
-// Green LED task
-void NUSE_Green_LED_Task(void) {
+void NUSE_Higher_Priority_Task(void) {
   while (1) {
-    // LED was on, turn it off.
-    U32 state = GPIOD->ODR;
-    if (state & GPIO_ODR_OD12_Msk) {
-      GPIOD->BSRR = GPIO_BSRR_BR12;
-    } else {
-      GPIOD->BSRR = GPIO_BSRR_BS12;
-    }
-
-    // Sleep.
-    NUSE_Task_Sleep(372);
+    NUSE_Semaphore_Release(0);
+    NUSE_Task_Sleep(100);
   }
 }
 
-// Red LED task
-void NUSE_Red_LED_Task(void) {
+void NUSE_Middle_Priority_Task(void) {
   while (1) {
-    // LED was on, turn it off.
-    U32 state = GPIOD->ODR;
-    if (state & GPIO_ODR_OD14_Msk) {
-      GPIOD->BSRR = GPIO_BSRR_BR14;
-    } else {
-      GPIOD->BSRR = GPIO_BSRR_BS14;
-    }
+    NUSE_Semaphore_Obtain(0, NUSE_SUSPEND);
+    toggle_green_led();
+  }
+}
 
-    NUSE_Task_Sleep(77);
+void NUSE_Lower_Priority_Task(void) {
+  while (1) {
   }
 }
 
@@ -78,7 +74,6 @@ int main(void) {
   RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
   MODIFY_REG(GPIOD->MODER, GPIO_MODER_MODER12_Msk,
              GPIO_MODER_MODER12_0); // Green
-  MODIFY_REG(GPIOD->MODER, GPIO_MODER_MODER14_Msk, GPIO_MODER_MODER14_0); // Red
 
   // Set PendSV to lowest priority (15) for context switching
   // without interrupting other execution.

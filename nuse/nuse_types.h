@@ -102,11 +102,7 @@ typedef void (*PF2)(U8, ADDR);
 #define NUSE_REGISTERS          1
 #define NUSE_STATUS_REGISTER    ((ADDR)0x40002000)
 
-#define NUSE_CONTEXT_SWAP() \
-    do {\
-        if (NUSE_Task_Active != NUSE_Task_Next) \
-            SCB->ICSR = SCB_ICSR_PENDSVSET_Msk; \
-    } while (0)
+void NUSE_CONTEXT_SWAP(void);
 
 /* Interrupt Service Routine Support */
 

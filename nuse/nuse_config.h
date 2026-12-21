@@ -22,12 +22,12 @@
 
 /*** Tasks and task control ***/
 
-#define NUSE_TASK_NUMBER        3               /* Number of tasks in the system - 1-16 */
+#define NUSE_TASK_NUMBER        4               /* Number of tasks in the system - 1-16 */
 
 #define NUSE_TASK_SUSPEND       FALSE           /* Service call enabler */
 #define NUSE_TASK_RESUME        FALSE           /* Service call enabler */
 #define NUSE_TASK_SLEEP         TRUE            /* Service call enabler */
-#define NUSE_TASK_RELINQUISH    TRUE            /* Service call enabler */
+#define NUSE_TASK_RELINQUISH    FALSE           /* Service call enabler */
 #define NUSE_TASK_CURRENT       FALSE           /* Service call enabler */
 #define NUSE_TASK_CHECK_STACK   FALSE           /* Service call enabler */
 #define NUSE_TASK_RESET         FALSE           /* Service call enabler */
@@ -79,10 +79,10 @@
 
 /*** Semaphores ***/
 
-#define NUSE_SEMAPHORE_NUMBER       0           /* Number of semaphores in the system - 0-16 */
+#define NUSE_SEMAPHORE_NUMBER       1           /* Number of semaphores in the system - 0-16 */
 
-#define NUSE_SEMAPHORE_OBTAIN       FALSE       /* Service call enabler */
-#define NUSE_SEMAPHORE_RELEASE      FALSE       /* Service call enabler */
+#define NUSE_SEMAPHORE_OBTAIN       TRUE        /* Service call enabler */
+#define NUSE_SEMAPHORE_RELEASE      TRUE        /* Service call enabler */
 #define NUSE_SEMAPHORE_RESET        FALSE       /* Service call enabler */
 #define NUSE_SEMAPHORE_INFORMATION  FALSE       /* Service call enabler */
 #define NUSE_SEMAPHORE_COUNT        FALSE       /* Service call enabler */
@@ -133,14 +133,14 @@
 #define NUSE_ROUND_ROBIN_SCHEDULER          3   /* Scheduler type option */
 #define NUSE_PRIORITY_SCHEDULER             4   /* Scheduler type option */
                                                 /* Scheduler type selection: */
-#define NUSE_SCHEDULER_TYPE     NUSE_ROUND_ROBIN_SCHEDULER
+#define NUSE_SCHEDULER_TYPE     NUSE_PRIORITY_SCHEDULER
 
 #define NUSE_TIME_SLICE_TICKS 0                 /* interval for time slice scheduler */
 
 #define NUSE_SCHEDULE_COUNT_SUPPORT FALSE       /* Enables support for schedule counting of each task */
 
 #define NUSE_SUSPEND_ENABLE         TRUE        /* Enables support for task suspend */
-#define NUSE_BLOCKING_ENABLE        FALSE       /* Enables blocking API calls */
+#define NUSE_BLOCKING_ENABLE        TRUE        /* Enables blocking API calls */
 
 #define NUSE_INCLUDE_EVERYTHING     FALSE       /* enable all facilities and APIs - for debug/porting only */
 

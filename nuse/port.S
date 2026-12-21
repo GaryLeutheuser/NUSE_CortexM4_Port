@@ -1,8 +1,11 @@
+#include "nuse_config.h"
+#if NUSE_SCHEDULER_TYPE != NUSE_RUN_TO_COMPLETION_SCHEDULER
 .syntax unified
 .thumb
 .section .text.PendSV_Handler, "ax", %progbits
 .global PendSV_Handler
 .type PendSV_Handler, %function
+
 
 #include "priority.h"
 
@@ -45,3 +48,5 @@ MOV R14, #0xFFFFFFFD        // For now, unconditionally make sure we return to t
 BX LR
 
 .size PendSV_Handler, . - PendSV_Handler
+
+#endif
