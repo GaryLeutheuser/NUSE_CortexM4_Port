@@ -34,15 +34,21 @@ void NUSE_Idle_Task(void) {
   }
 }
 
+volatile float x_high = 1.75f;
 void NUSE_Higher_Priority_Task(void) {
   while (1) {
+    x_high *= 1.2f;
+
     NUSE_Semaphore_Release(0);
     NUSE_Task_Sleep(100);
   }
 }
 
+volatile float x_middle = 1.5f;
 void NUSE_Middle_Priority_Task(void) {
   while (1) {
+    x_middle *= 2.0f;
+
     NUSE_Semaphore_Obtain(0, NUSE_SUSPEND);
     toggle_green_led();
   }

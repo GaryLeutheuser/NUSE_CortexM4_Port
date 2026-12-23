@@ -1,4 +1,5 @@
 #include "main.h"
+#include "stm32f4xx.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -26,6 +27,13 @@ void Reset_Handler(void) {
   for (ptrdiff_t i = 0; i < &_ebss - &_sbss; ++i) {
     (&_sbss)[i] = 0;
   }
+
+#ifdef __ARM_FP
+  // Enable FPU
+  SCB->CPACR |= ((3UL << 10 * 2) | (3UL << 11 * 2));
+  __DSB();
+  __ISB();
+#endif
 
   main();
 

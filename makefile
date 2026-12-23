@@ -14,7 +14,7 @@ else ifeq ($(BUILD),debug)
 else
   $(error BUILD must be debug or prod)
 endif
-CPU_FLAGS = -mcpu=cortex-m4 -mthumb
+CPU_FLAGS = -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
 LINK_FLAGS = -nostdlib -T stm32f407.ld -Wl,--gc-sections,--orphan-handling=warn,-Map=$(BUILD_DIR)/out.map
 
 # Filter out nuse_main.c as it would conflict with the project main that 
