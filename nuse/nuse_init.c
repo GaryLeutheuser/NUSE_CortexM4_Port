@@ -16,6 +16,7 @@
 *   NUSE_Init()
 *
 ************************************************************************/
+#include <stddef.h>
 
 #include "nuse_config.h"
 #include "nuse_codes.h"
@@ -81,6 +82,12 @@
 void NUSE_Init_Task(NUSE_TASK task)
 {
     #if NUSE_SCHEDULER_TYPE != NUSE_RUN_TO_COMPLETION_SCHEDULER
+        // Fill the stack space first with high-water indicator 0x00C0FFEE.
+        // We could make the indicator value + presence configurable later
+        // if we want.
+        for (size_t i = 0; i < NUSE_Task_Stack_Size[task]; ++i) {
+            ((U32 *)NUSE_Task_Stack_Base[task])[i] = 0x00C0FFEE;
+        }
 
         // The rest of the fake initial frames go in each tasks' stack.
         // It consists of the following order from higher address to lower:
@@ -100,22 +107,24 @@ void NUSE_Init_Task(NUSE_TASK task)
         ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 6] = 0x00000000; // R2
         ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 7] = 0x00000000; // R1
         ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 8] = 0x00000000; // R0
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 9] = 0x00000000; // R11
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 10] = 0x00000000; // R10
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 11] = 0x00000000; // R9
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 12] = 0x00000000; // R8
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 13] = 0x00000000; // R7
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 14] = 0x00000000; // R6
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 15] = 0x00000000; // R5
-        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 16] = 0x00000000; // R4
-                                                        
+        // For the initial EXC_RETURN value, if a task hasn't run yet, it can't possibly have made
+        // use of the FPU and thus FPU context. It's fine to unconditionally restore into a non-FPU PSP
+        // context this time only.
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 9] = 0xFFFFFFFD; // EXC_RETURN
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 10] = 0x00000000; // R11
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 11] = 0x00000000; // R10
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 12] = 0x00000000; // R9
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 13] = 0x00000000; // R8
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 14] = 0x00000000; // R7
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 15] = 0x00000000; // R6
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 16] = 0x00000000; // R5
+        ((U32 *)NUSE_Task_Stack_Base[task])[NUSE_Task_Stack_Size[task] - 17] = 0x00000000; // R4
 
         // In this port, only the SP itself gets saved outside the stack.
         // Later, we'll save LR too to determine if FPU+additional context was
         // in use by a task.
         NUSE_Task_Context[task][0] =
-            (U32 *)NUSE_Task_Stack_Base[task] + NUSE_Task_Stack_Size[task] - 16;
-
+            (U32 *)NUSE_Task_Stack_Base[task] + NUSE_Task_Stack_Size[task] - 17;
     #endif
 
     #if NUSE_SIGNAL_SUPPORT || NUSE_INCLUDE_EVERYTHING
