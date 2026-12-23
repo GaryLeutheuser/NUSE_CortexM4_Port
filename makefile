@@ -8,7 +8,7 @@ BUILD_DIR = build/$(BUILD)
 DEMO_DIR = examples/demo
 
 CC = arm-none-eabi-gcc
-CFLAGS = -DSTM32F407xx -Inuse -Iexamples/demo -Icmsis/core -Icmsis/device -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP
+CFLAGS = -DSTM32F407xx -Inuse -Iexamples/demo -Iexamples/demo/nuse -Icmsis/core -Icmsis/device -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP
 ifeq ($(BUILD),prod)
   CFLAGS += -O2
 else ifeq ($(BUILD),debug)
@@ -23,7 +23,7 @@ LINK_FLAGS = -nostdlib -T $(DEMO_DIR)/stm32f407.ld -Wl,--gc-sections,--orphan-ha
 # already exists.
 NUSE_SRCS := $(wildcard nuse/*.c)
 NUSE_FILTERED_MAIN := $(filter-out nuse/nuse_main.c, $(NUSE_SRCS))
-SRCS := $(wildcard $(DEMO_DIR)/*.c) $(NUSE_FILTERED_MAIN)
+SRCS := $(wildcard $(DEMO_DIR)/*.c) $(wildcard $(DEMO_DIR)/nuse/*.c) $(NUSE_FILTERED_MAIN)
 C_OBJS := $(SRCS:%.c=$(BUILD_DIR)/%.o)
 ASM_SRCS := nuse/port.S
 ASM_OBJS := $(ASM_SRCS:%.S=$(BUILD_DIR)/%.o)

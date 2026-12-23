@@ -1,8 +1,8 @@
 
-#include "nuse_config.h"
-#include "nuse_codes.h"
-#include "nuse_config_check.h"
 #include "nuse_types.h"
+#include "nuse_config.h"
+#include "nuse_config_check.h"
+#include "nuse_codes.h"
 
 /*************************************************************************
  *

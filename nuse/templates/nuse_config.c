@@ -21,13 +21,24 @@ void NUSE_Idle_Task(void);     /* task function prototypes */
 ROM ADDR NUSE_Task_Start_Address[NUSE_TASK_NUMBER] =
 {
     /* addresses of task entry functions ------ */
-    
 };
 
 #if NUSE_SCHEDULER_TYPE != NUSE_RUN_TO_COMPLETION_SCHEDULER
     /* define stack storage - arrays of type ADDR - here */
     // Start of stacks must be 8-byte aligned. Keep sizes even
-    // to ensure the end is too.
+    // to ensure the end is too. For FPU context, an additional 26+16 words of
+    // headroom are required in each tasks' stack for context swaps.
+
+    ROM ADDR NUSE_Task_Stack_Base[NUSE_TASK_NUMBER] =
+    {
+        /* addresses of task stacks ------ */
+    };
+
+    ROM U16 NUSE_Task_Stack_Size[NUSE_TASK_NUMBER] =
+    {
+        /* stack sizes ------ */
+    };
+
 #endif
 
 #if NUSE_INITIAL_TASK_STATE_SUPPORT || NUSE_INCLUDE_EVERYTHING

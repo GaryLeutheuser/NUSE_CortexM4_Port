@@ -17,6 +17,12 @@ The idea is to have a project representing what you end up with if you work from
 - 12/09/2026: Implemented SysTick to provide NUSE tick timing.
 - 12/08/2026: A roughly 700 ms, busy loop LED blink program is complete. Booting into minimal C support is done, and the vector table ISR placeholder names are established.
 
+### Usage notes
+
+- To make a new app, copy `nuse/templates/*` into the app and make sure these files are on the include path. Don't place them into `nuse/`.
+- The consuming application is expected to provide CMSIS and the `stm32f4xx.h` header and associated files.
+- The `ENABLE_PENDSV_TRACE` trace functionality reserves the use of pins PE4-PE7.
+
 ### Building/flashing/etc.
 
 To build debug (includes tracing output on pins E4-7 and no optimization):
