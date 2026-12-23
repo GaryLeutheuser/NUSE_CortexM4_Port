@@ -44,7 +44,9 @@ typedef U8 NUSE_TIMER;
 #define TRUE (1)
 #define FALSE (0)
 
+#ifndef NULL
 #define NULL (0)
+#endif
 
 #define LONIB(x) ((x) & 0xf)
 #define HINIB(x) (((x) >> 4) & 0xf)

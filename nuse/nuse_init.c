@@ -16,6 +16,7 @@
 *   NUSE_Init()
 *
 ************************************************************************/
+
 #include <stddef.h>
 
 #include "nuse_config.h"
@@ -23,7 +24,6 @@
 #include "nuse_types.h"
 #include "nuse_data.h"
 #include "nuse_prototypes.h"
-
 
 /*************************************************************************
 *
