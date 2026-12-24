@@ -8,7 +8,7 @@ BUILD_DIR = build/$(BUILD)
 DEMO_DIR = examples/demo
 
 CC = arm-none-eabi-gcc
-CFLAGS = -DSTM32F407xx -Inuse -Iexamples/demo -Iexamples/demo/nuse -Icmsis/core -Icmsis/device -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP
+CFLAGS = -DSTM32F407xx -Inuse -Iexamples/demo -I$(DEMO_DIR)/nuse -I$(DEMO_DIR)/cmsis/core -I$(DEMO_DIR)/cmsis/device -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding -g -MMD -MP
 ifeq ($(BUILD),prod)
   CFLAGS += -O2
 else ifeq ($(BUILD),debug)
